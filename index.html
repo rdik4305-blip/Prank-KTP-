@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KTP Prank Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Arimo', sans-serif;
+            background-color: #f0f2f5;
+        }
+
+        #ktp-canvas {
+            display: none;
+        }
+
+        .ktp-preview-container {
+            perspective: 1000px;
+        }
+
+        #signature-pad {
+            border: 2px dashed #ccc;
+            background: white;
+            cursor: crosshair;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-3xl font-bold text-blue-800">KTP Prank Generator 🃏</h1>
+            <p class="text-gray-600">Buat KTP mainan untuk seru-seruan dengan teman!</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Form Input -->
+            <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+                <h2 class="text-xl font-semibold mb-4 border-bottom pb-2">Data Diri</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium">NIK (16 Digit)</label>
+                        <input type="text" id="nik" maxlength="16" placeholder="320101XXXXXXXXXX" class="w-full p-2 border rounded mt-1 outline-blue-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium">Nama Lengkap</label>
+                            <input type="text" id="nama" placeholder="NAMA LENGKAP" class="w-full p-2 border rounded mt-1 uppercase">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium">Jenis Kelamin</label>
+                            <select id="jk" class="w-full p-2 border rounded mt-1">
+                                <option value="LAKI-LAKI">LAKI-LAKI</option>
+                                <option value="PEREMPUAN">PEREMPUAN</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium">Tempat, Tgl Lahir</label>
+                        <input type="text" id="ttl" placeholder="JAKARTA, 17-08-1945" class="w-full p-2 border rounded mt-1 uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium">Alamat</label>
+                        <input type="text" id="alamat" placeholder="JL. MAWAR NO. 123" class="w-full p-2 border rounded mt-1 uppercase">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-sm font-medium">RT/RW</label>
+                            <input type="text" id="rtrw" placeholder="001/002" class="w-full p-2 border rounded mt-1 uppercase">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium">Kecamatan</label>
+                            <input type="text" id="kecamatan" placeholder="GAMBIR" class="w-full p-2 border rounded mt-1 uppercase">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium">Agama</label>
+                            <input type="text" id="agama" placeholder="ISLAM" class="w-full p-2 border rounded mt-1 uppercase">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium">Status Perkawinan</label>
+                            <select id="status" class="w-full p-2 border rounded mt-1">
+                                <option value="BELUM KAWIN">BELUM KAWIN</option>
+                                <option value="KAWIN">KAWIN</option>
+                                <option value="CERAI HIDUP">CERAI HIDUP</option>
+                                <option value="CERAI MATI">CERAI MATI</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium">Pekerjaan</label>
+                            <input type="text" id="pekerjaan" placeholder="WIRASWASTA" class="w-full p-2 border rounded mt-1 uppercase">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium">Kewarganegaraan</label>
+                        <input type="text" id="kwn" value="WNI" class="w-full p-2 border rounded mt-1 uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium">Provinsi / Kota</label>
+                        <input type="text" id="lokasi" placeholder="PROVINSI DKI JAKARTA" class="w-full p-2 border rounded mt-1 uppercase text-center font-bold">
+                    </div>
+                    
+                    <div class="border-t pt-4">
+                        <label class="block text-sm font-medium mb-2 text-blue-700">Upload Foto Diri</label>
+                        <input type="file" id="foto-input" accept="image/*" class="w-full text-sm">
+                    </div>
+
+                    <div class="border-t pt-4">
+                        <label class="block text-sm font-medium mb-2 text-blue-700">Tanda Tangan (Gambar di bawah)</label>
+                        <canvas id="signature-pad" width="300" height="100" class="w-full rounded"></canvas>
+                        <button onclick="clearSignature()" class="mt-2 text-xs bg-red-100 text-red-600 px-2 py-1 rounded">Hapus TTD</button>
+                    </div>
+
+                    <button id="generate-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-lg transition duration-200">
+                        GENERATE KTP
+                    </button>
+                </div>
+            </div>
+
+            <!-- Preview Area -->
+            <div class="flex flex-col items-center">
+                <div id="ktp-result-container" class="hidden text-center sticky top-10">
+                    <h2 class="text-xl font-semibold mb-4">Hasil KTP:</h2>
+                    <div class="ktp-preview-container overflow-hidden rounded-xl shadow-2xl mb-6">
+                        <img id="ktp-preview-img" src="" alt="KTP Preview" class="max-w-full h-auto">
+                    </div>
+                    <button id="download-btn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg flex items-center gap-2 mx-auto">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                          <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                        DOWNLOAD GAMBAR
+                    </button>
+                    <p class="mt-4 text-xs text-gray-400 uppercase tracking-widest italic">Hanya untuk tujuan hiburan / prank semata.</p>
+                </div>
+                
+                <div id="placeholder" class="bg-gray-200 w-full aspect-[85/54] rounded-xl flex items-center justify-center border-4 border-dashed border-gray-300">
+                    <span class="text-gray-500 font-medium">Isi form dan klik Generate</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Canvas for Rendering -->
+    <canvas id="ktp-canvas" width="1011" height="638"></canvas>
+
+    <script>
+        const canvas = document.getElementById('ktp-canvas');
+        const ctx = canvas.getContext('2d');
+        const sigPad = document.getElementById('signature-pad');
+        const sigCtx = sigPad.getContext('2d');
+        let isDrawing = false;
+
+        // Signature Pad Logic
+        sigPad.addEventListener('mousedown', startDrawing);
+        sigPad.addEventListener('mousemove', draw);
+        sigPad.addEventListener('mouseup', stopDrawing);
+        sigPad.addEventListener('touchstart', (e) => { e.preventDefault(); startDrawing(e.touches[0]); });
+        sigPad.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e.touches[0]); });
+        sigPad.addEventListener('touchend', stopDrawing);
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = sigPad.getBoundingClientRect();
+            sigCtx.beginPath();
+            sigCtx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const rect = sigPad.getBoundingClientRect();
+            sigCtx.lineWidth = 2;
+            sigCtx.lineCap = 'round';
+            sigCtx.strokeStyle = 'black';
+            sigCtx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            sigCtx.stroke();
+        }
+
+        function stopDrawing() { isDrawing = false; }
+        function clearSignature() { sigCtx.clearRect(0, 0, sigPad.width, sigPad.height); }
+
+        // Generate KTP Image
+        document.getElementById('generate-btn').addEventListener('click', async () => {
+            const data = {
+                prov: document.getElementById('lokasi').value || 'PROVINSI DKI JAKARTA',
+                kota: 'JAKARTA PUSAT', // Bisa dikustomisasi
+                nik: document.getElementById('nik').value || '3201010101010001',
+                nama: document.getElementById('nama').value.toUpperCase() || 'NAMA LENGKAP',
+                ttl: document.getElementById('ttl').value.toUpperCase() || 'JAKARTA, 01-01-1990',
+                jk: document.getElementById('jk').value,
+                alamat: document.getElementById('alamat').value.toUpperCase() || 'ALAMAT JALAN',
+                rtrw: document.getElementById('rtrw').value || '001/002',
+                kec: document.getElementById('kecamatan').value.toUpperCase() || 'GAMBIR',
+                agama: document.getElementById('agama').value.toUpperCase() || 'ISLAM',
+                status: document.getElementById('status').value,
+                kerja: document.getElementById('pekerjaan').value.toUpperCase() || 'KARYAWAN SWASTA',
+                kwn: document.getElementById('kwn').value.toUpperCase() || 'WNI',
+                berlaku: 'SEUMUR HIDUP'
+            };
+
+            // 1. Draw Background
+            ctx.fillStyle = '#99ccff'; // Basic Blue Background
+            // Create Gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#cce6ff');
+            gradient.addColorStop(0.5, '#99ccff');
+            gradient.addColorStop(1, '#cce6ff');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Add header text
+            ctx.fillStyle = '#000';
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 32px Arial';
+            ctx.fillText(data.prov, canvas.width/2, 50);
+            ctx.fillText(data.kota, canvas.width/2, 90);
+
+            // 3. Draw Content Labels & Data
+            ctx.textAlign = 'left';
+            const leftX = 40;
+            const dataX = 300;
+            const startY = 160;
+            const rowHeight = 35;
+
+            // NIK
+            ctx.font = 'bold 45px Arial';
+            ctx.fillText('NIK', leftX, startY);
+            ctx.fillText(' : ' + data.nik, 260, startY);
+
+            ctx.font = '18pt Arial';
+            const fields = [
+                ['Nama', data.nama],
+                ['Tempat/Tgl Lahir', data.ttl],
+                ['Jenis Kelamin', data.jk],
+                ['Alamat', data.alamat],
+                ['RT/RW', data.rtrw],
+                ['Kecamatan', data.kec],
+                ['Agama', data.agama],
+                ['Status Perkawinan', data.status],
+                ['Pekerjaan', data.kerja],
+                ['Kewarganegaraan', data.kwn],
+                ['Berlaku Hingga', data.berlaku]
+            ];
+
+            fields.forEach((field, index) => {
+                const y = startY + 60 + (index * rowHeight);
+                ctx.font = 'bold 22px Arial';
+                ctx.fillText(field[0], field[0].includes('RT') || field[0].includes('Kec') ? leftX + 40 : leftX, y);
+                ctx.fillText(':', 260, y);
+                ctx.font = '22px Arial';
+                ctx.fillText(field[1], 290, y);
+            });
+
+            // 4. Draw Photo
+            const fotoInput = document.getElementById('foto-input');
+            if (fotoInput.files && fotoInput.files[0]) {
+                const img = new Image();
+                img.src = URL.createObjectURL(fotoInput.files[0]);
+                await new Promise(resolve => img.onload = resolve);
+                
+                // Draw photo with border
+                const photoW = 220;
+                const photoH = 280;
+                const photoX = canvas.width - 260;
+                const photoY = 140;
+                
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 5;
+                ctx.strokeRect(photoX - 2, photoY - 2, photoW + 4, photoH + 4);
+                ctx.drawImage(img, photoX, photoY, photoW, photoH);
+            } else {
+                // Placeholder if no photo
+                ctx.fillStyle = '#eee';
+                ctx.fillRect(canvas.width - 260, 140, 220, 280);
+                ctx.fillStyle = '#666';
+                ctx.font = '16px Arial';
+                ctx.fillText('TANPA FOTO', canvas.width - 200, 280);
+            }
+
+            // 5. Draw Signature and Location
+            const sigX = canvas.width - 240;
+            const sigY = 540;
+            
+            ctx.fillStyle = '#000';
+            ctx.textAlign = 'center';
+            ctx.font = '20px Arial';
+            ctx.fillText('JAKARTA PUSAT', sigX + 100, sigY - 100);
+            ctx.fillText('17-08-2023', sigX + 100, sigY - 75);
+
+            // Draw the signature from sigPad
+            const signatureImg = new Image();
+            signatureImg.src = sigPad.toDataURL();
+            await new Promise(resolve => signatureImg.onload = resolve);
+            ctx.drawImage(signatureImg, sigX, sigY - 60, 200, 80);
+
+            // Show Result
+            const dataUrl = canvas.toDataURL('image/png');
+            document.getElementById('ktp-preview-img').src = dataUrl;
+            document.getElementById('ktp-result-container').classList.remove('hidden');
+            document.getElementById('placeholder').classList.add('hidden');
+            
+            // Scroll to preview
+            document.getElementById('ktp-result-container').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Download Action
+        document.getElementById('download-btn').addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'KTP_PRANK_' + (document.getElementById('nama').value || 'User') + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+    </script>
+</body>
+</html>
